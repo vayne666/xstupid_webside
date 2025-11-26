@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XStupid - Redefine Gaming Experiences</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP Animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Roboto:wght@300;400;500;700&display=swap');
+        
+        :root {
+            --primary-color: #00f0ff;
+            --secondary-color: #b300ff;
+            --dark-bg: #0a0a1a;
+            --light-text: #f0f0f0;
+            --neon-glow: 0 0 5px var(--primary-color), 0 0 10px var(--primary-color), 0 0 15px var(--primary-color);
+            --neon-glow-secondary: 0 0 5px var(--secondary-color), 0 0 10px var(--secondary-color), 0 0 15px var(--secondary-color);
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .neon-text {
+            color: var(--primary-color);
+            text-shadow: var(--neon-glow);
+        }
+        
+        .neon-text-secondary {
+            color: var(--secondary-color);
+            text-shadow: var(--neon-glow-secondary);
+        }
+        
+        .neon-border {
+            border: 1px solid var(--primary-color);
+            box-shadow: var(--neon-glow);
+        }
+        
+        .neon-border-secondary {
+            border: 1px solid var(--secondary-color);
+            box-shadow: var(--neon-glow-secondary);
+        }
+        
+        .hero-section {
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #0a0a1a, #1a1a3a);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .section {
+            padding: 6rem 0;
+            position: relative;
+        }
+        
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 3rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+        }
+        
+        .game-card {
+            background: rgba(26, 26, 58, 0.7);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0, 240, 255, 0.1), rgba(179, 0, 255, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+        
+        .game-card:hover::before {
+            opacity: 1;
+        }
+        
+        .game-card img {
+            transition: transform 0.5s ease;
+        }
+        
+        .game-card:hover img {
+            transform: scale(1.05);
+        }
+        
+        .game-info {
+            padding: 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .team-card {
+            background: rgba(26, 26, 58, 0.7);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        .team-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+        
+        .team-info {
+            padding: 1.5rem;
+        }
+        
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+            border-radius: 3px;
+        }
+        
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            box-sizing: border-box;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: var(--dark-bg);
+            border: 4px solid var(--primary-color);
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        
+        .timeline-left {
+            left: 0;
+        }
+        
+        .timeline-right {
+            left: 50%;
+        }
+        
+        .timeline-left::after {
+            right: -13px;
+        }
+        
+        .timeline-right::after {
+            left: -13px;
+        }
+        
+        .timeline-content {
+            padding: 20px 30px;
+            background: rgba(26, 26, 58, 0.7);
+            position: relative;
+            border-radius: 6px;
+            backdrop-filter: blur(10px);
+        }
+        
+        @media screen and (max-width: 768px) {
+            .timeline::after {
+                left: 31px;
+            }
+            
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            
+            .timeline-item::after {
+                left: 18px;
+            }
+            
+            .timeline-right {
+                left: 0;
+            }
+        }
+        
+        .navbar {
+            background: rgba(10, 10, 26, 0.8);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .navbar.scrolled {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, var(--secondary-color), var(--primary-color));
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+        
+        .btn-primary:hover::before {
+            left: 0;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 1px solid var(--primary-color);
+            cursor: pointer;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(0, 240, 255, 0.1);
+            box-shadow: var(--neon-glow);
+        }
+        
+        .footer {
+            background: rgba(10, 10, 26, 0.9);
+            padding: 4rem 0 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            transition: all 0.3s ease;
+            color: var(--primary-color);
+        }
+        
+        .social-icon:hover {
+            background: var(--primary-color);
+            color: var(--dark-bg);
+            box-shadow: var(--neon-glow);
+            transform: translateY(-3px);
+        }
+        
+        .newsletter-form {
+            display: flex;
+        }
+        
+        .newsletter-input {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            background: rgba(26, 26, 58, 0.7);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 4px 0 0 4px;
+            color: var(--light-text);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .newsletter-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.2);
+        }
+        
+        .newsletter-btn {
+            background: var(--primary-color);
+            color: var(--dark-bg);
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .newsletter-btn:hover {
+            background: var(--secondary-color);
+            color: white;
+        }
+        
+        .copyright {
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        
+        .dynamic-island-container {
+            position: fixed;
+            bottom: 2rem;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            z-index: 1000;
+            transition: transform 0.5s ease;
+        }
+        
+        .dynamic-island {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            background: rgba(26, 26, 58, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .dynamic-island:hover {
+            box-shadow: 0 10px 25px rgba(0, 240, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .island-text {
+            color: var(--primary-color);
+            margin-right: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        
+        .island-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark-bg);
+            transition: all 0.3s ease;
+        }
+        
+        .game-drawer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 90vh;
+            background: rgba(10, 10, 26, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            transform: translateY(100%);
+            transition: transform 0.5s ease;
+            overflow-y: auto;
+        }
+        
+        .game-drawer.open {
+            transform: translateY(0);
+        }
+        
+        .drawer-header {
+            padding: 2rem;
+            position: relative;
+        }
+        
+        .close-drawer {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(26, 26, 58, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+        }
+        
+        .close-drawer:hover {
+            background: var(--primary-color);
+            color: var(--dark-bg);
+            box-shadow: var(--neon-glow);
+        }
+        
+        .drawer-content {
+            padding: 0 2rem 2rem;
+        }
+        
+        .game-screenshots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .screenshot-item {
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .screenshot-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .ai-recommendation {
+            background: rgba(26, 26, 58, 0.7);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 4rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ai-recommendation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(179, 0, 255, 0.1));
+            opacity: 0.5;
+            z-index: 0;
+        }
+        
+        .ai-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .ai-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            box-shadow: var(--neon-glow);
+        }
+        
+        .ai-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .ai-recommendation-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .recommendation-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .recommendation-item {
+            background: rgba(10, 10, 26, 0.7);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .recommendation-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .recommendation-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+        
+        .recommendation-info {
+            padding: 1rem;
+        }
+        
+        .recommendation-name {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .match-score {
+            display: flex;
+            align-items: center;
+            font-size: 0.875rem;
+            color: var(--primary-color);
+        }
+        
+        .score-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-left: 0.5rem;
+            overflow: hidden;
+        }
+        
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--primary-color);
+            animation: bounce 2s infinite ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+        
+        @media screen and (max-width: 768px) {
+            .section { padding: 4rem 0; }
+            .hero-content h1 { font-size: 2.5rem; }
+            .game-screenshots { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+            .recommendation-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+        }
+        
+        @media screen and (max-width: 640px) {
+            .hero-content h1 { font-size: 2rem; }
+            .section-title { font-size: 1.75rem; }
+            .game-card, .team-card { margin-bottom: 2rem; }
+            
+            .navbar-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 80%;
+                height: 100vh;
+                background: rgba(10, 10, 26, 0.95);
+                backdrop-filter: blur(10px);
+                z-index: 1000;
+                transition: all 0.3s ease;
+                padding: 2rem;
+                box-shadow: -5px 0 15px rgba(0, 0, 0, 0.5);
+            }
+            
+            .navbar-menu.open { right: 0; }
+            .mobile-menu-btn { display: block !important; }
+            .close-menu { display: block !important; }
+            .game-screenshots { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar fixed top-0 left-0 w-full z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#" class="flex items-center">
+                <svg class="h-10 w-10 neon-text" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="ml-2 text-xl font-bold neon-text">XStupid</span>
+            </a>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#games" class="nav-link">Games</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </div>
+            
+            <button class="mobile-menu-btn md:hidden text-white text-2xl">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="navbar-menu md:hidden">
+            <div class="flex justify-end mb-8">
+                <button class="close-menu text-white text-2xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="flex flex-col space-y-6">
+                <a href="#home" class="nav-link text-xl">Home</a>
+                <a href="#games" class="nav-link text-xl">Games</a>
+                <a href="#contact" class="nav-link text-xl">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section flex items-center justify-center">
+        <canvas id="hero-canvas"></canvas>
+        <div class="container mx-auto px-4 z-10">
+            <div class="hero-content text-center">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                    <span class="neon-text">XStupid</span>
+                    <span class="block mt-2">Redefine Gaming Experiences</span>
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 max-w-3xl mx-auto">
+                    We craft immersive, cutting-edge games that push the boundaries of entertainment and technology, delivering unforgettable adventures to players worldwide.
+                </p>
+                <div class="flex flex-col md:flex-row justify-center gap-4">
+                    <a href="#games" class="btn-primary">Explore Our Games</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator">
+            <span class="mb-2">Scroll Down</span>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- Games Section -->
+    <section id="games" class="section">
+        <div class="container mx-auto px-4">
+            <h2 class="section-title text-3xl font-bold neon-text">Our Games</h2>
+            <div id="games-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <a href="#" class="flex items-center mb-4">
+                        <svg class="h-10 w-10 neon-text" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="ml-2 text-xl font-bold neon-text">XStupid</span>
+                    </a>
+                    <p class="text-gray-400 mb-4">Redefining the future of gaming through innovation and creativity.</p>
+                    <div class="flex">
+                        <a href="#" class="social-icon">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <i class="fab fa-discord"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors">Home</a></li>
+                        <li><a href="#games" class="text-gray-400 hover:text-white transition-colors">Games</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-white transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Our Games</h4>
+                    <ul id="footer-games-list" class="space-y-2"></ul>
+                </div>
+                
+                <div id="email-support">
+                    <h4 class="text-lg font-bold mb-4">Email Support</h4>
+                    <div class="flex items-center mb-2">
+                        <span class="w-12 h-12 flex items-center justify-center bg-blue-900 rounded-full mr-3"><i class="fas fa-envelope text-blue-300"></i></span>
+                        <span class="text-gray-300">support@xstupid.com</span>
+                    </div>
+                    <p class="text-gray-400">For any questions or business inquiries, feel free to contact us via email.</p>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p class="text-gray-400">&copy; 2024 XStupid Games. All Rights Reserved. Privacy Policy | Terms of Service</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const closeMenuBtn = document.querySelector('.close-menu');
+        const navbarMenu = document.querySelector('.navbar-menu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            navbarMenu.classList.add('open');
+        });
+
+        closeMenuBtn.addEventListener('click', () => {
+            navbarMenu.classList.remove('open');
+        });
+
+        // Three.js Hero Canvas Background
+        let scene, camera, renderer, stars;
+        function initStars() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 1000);
+            camera.position.z = 1;
+            camera.rotation.x = Math.PI / 2;
+
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('hero-canvas'), alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            // Create star geometry
+            const starGeometry = new THREE.BufferGeometry();
+            const starCount = 2000;
+            const positions = new Float32Array(starCount * 3);
+            const colors = new Float32Array(starCount * 3);
+            const sizes = new Float32Array(starCount);
+
+            for (let i = 0; i < starCount * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 2000;
+                positions[i + 1] = (Math.random() - 0.5) * 2000;
+                positions[i + 2] = (Math.random() - 0.5) * 2000;
+
+                colors[i] = Math.random();
+                colors[i + 1] = Math.random();
+                colors[i + 2] = Math.random();
+
+                sizes[i / 3] = Math.random() * 2;
+            }
+
+            starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            starGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            starGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+            const starMaterial = new THREE.PointsMaterial({
+                size: 0.5,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+
+            stars = new THREE.Points(starGeometry, starMaterial);
+            scene.add(stars);
+
+            window.addEventListener('resize', onWindowResize);
+            animateStars();
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animateStars() {
+            requestAnimationFrame(animateStars);
+            stars.rotation.z += 0.0002;
+            renderer.render(scene, camera);
+        }
+
+        // 游戏配置
+        const gamesConfig = [
+          {
+            id: "neon-chaser",
+            title: "Neon Chaser",
+            description: "A cyberpunk action-adventure game with high-speed neon-lit chases and tactical combat in a dystopian 2077 metropolis.",
+            release: "2023",
+            tag: "Open World",
+            image: "https://picsum.photos/id/1/800/450",
+            googlePlay: "https://play.google.com/store",
+            appStore: "https://www.apple.com/app-store/"
+          },
+          {
+            id: "magic-throne",
+            title: "Magic Throne: Eternal War",
+            description: "A fantasy RPG where you master ancient magic, battle mythical creatures, and claim the legendary Magic Throne.",
+            release: "2022",
+            tag: "Role-Playing",
+            image: "https://picsum.photos/id/2/800/450",
+            googlePlay: "https://play.google.com/store",
+            appStore: "https://www.apple.com/app-store/"
+          },
+          {
+            id: "classic-adventure",
+            title: "Classic Adventure",
+            description: "A nostalgic pixel-art platformer that revives classic 90s gaming with modern mechanics and challenging levels.",
+            release: "2021",
+            tag: "Platformer",
+            image: "https://picsum.photos/id/3/800/450",
+            googlePlay: "https://play.google.com/store",
+            appStore: "https://www.apple.com/app-store/"
+          },
+          {
+            id: "test-tes",
+            title: "Classic Adventure111",
+            description: "A nostalgic pixel-art platformer that revives classic 90s gaming with modern mechanics and challenging levels.",
+            release: "Now",
+            tag: "Platformer",
+            image: "https://picsum.photos/id/3/800/450",
+            googlePlay: "https://play.google.com/store",
+            appStore: "https://google.com/"
+          }
+        ];
+
+        // 动态渲染游戏卡片
+        function renderGames() {
+          const container = document.getElementById('games-list');
+          container.innerHTML = '';
+          gamesConfig.forEach(game => {
+            const card = document.createElement('div');
+            card.className = 'game-card';
+            card.id = `game-card-${game.id}`;
+            card.innerHTML = `
+              <div class="relative overflow-hidden">
+                <img src="${game.image}" alt="${game.title} Gameplay" class="w-full h-64 object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-70"></div>
+              </div>
+              <div class="game-info">
+                <h3 class="text-xl font-bold mb-2">${game.title}</h3>
+                <p class="text-gray-300 mb-4">${game.description}</p>
+                <div class="flex justify-between items-center mb-4">
+                  <span class="text-sm text-gray-400">Released ${game.release}</span>
+                  <span class="neon-text-secondary">${game.tag}</span>
+                </div>
+                <div class="flex gap-2">
+                  <a href="${game.googlePlay}" target="_blank" class="btn-primary flex items-center text-sm"><i class="fab fa-google-play mr-2"></i>Google Play</a>
+                  <a href="${game.appStore}" target="_blank" class="btn-outline flex items-center text-sm"><i class="fab fa-apple mr-2"></i>App Store</a>
+                </div>
+              </div>
+            `;
+            container.appendChild(card);
+          });
+        }
+
+        // 动态渲染页脚 Our Games 列表，点击滚动到对应卡片
+        function renderFooterGames() {
+          const footerList = document.getElementById('footer-games-list');
+          if (!footerList) return;
+          footerList.innerHTML = '';
+          gamesConfig.forEach(game => {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'text-gray-400 hover:text-white transition-colors text-left w-full';
+            btn.textContent = game.title;
+            btn.onclick = function() {
+              const card = document.getElementById(`game-card-${game.id}`);
+              if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            };
+            li.appendChild(btn);
+            footerList.appendChild(li);
+          });
+        }
+
+        // 确保页面加载时立即渲染游戏卡片和页脚游戏列表
+        window.addEventListener('DOMContentLoaded', function() {
+          renderGames();
+          renderFooterGames();
+
+          // Contact Us 菜单点击滚动到页脚 Email Support
+          function scrollToEmailSupport() {
+            const emailBlock = document.getElementById('email-support');
+            if (emailBlock) {
+              emailBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+
+          // 桌面菜单
+          document.querySelectorAll('.nav-link').forEach(link => {
+            if (link.textContent.trim() === 'Contact') {
+              link.addEventListener('click', function(e) {
+                e.preventDefault();
+                scrollToEmailSupport();
+              });
+            }
+          });
+          // 移动菜单
+          document.querySelectorAll('.navbar-menu .nav-link').forEach(link => {
+            if (link.textContent.trim() === 'Contact') {
+              link.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector('.navbar-menu').classList.remove('open');
+                setTimeout(scrollToEmailSupport, 200);
+              });
+            }
+          });
+        });
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"75ca8b85ac8f4a21a7a68be567073dc8","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
